@@ -2,6 +2,15 @@ from django.db import models
 from django.contrib.auth.models import User
 
 class Tournament(models.Model):
+    creator = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='created_tournaments',
+        null=True,
+        blank=True,
+        verbose_name='Організатор'
+    )
+
     title = models.CharField(max_length=200, verbose_name="Название турнира")
     description = models.TextField(verbose_name="Описание и правила")
     date = models.DateTimeField(verbose_name="Дата проведения")

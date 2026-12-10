@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Турніри{% endblock %}</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 960px; margin: 0 auto; padding: 24px; }
+        nav { display: flex; gap: 12px; align-items: center; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid #ddd; }
+        .spacer { flex: 1; }
+        .message { padding: 10px 12px; margin-bottom: 12px; border: 1px solid #ddd; background: #f7f7f7; color: #333; }
+        .button { display: inline-block; padding: 8px 12px; border: 1px solid #333; border-radius: 4px; background: white; color: #111; text-decoration: none; cursor: pointer; }
+        .button-primary { background: #0d6efd; color: white; border-color: #0d6efd; }
+        .button-success { background: #198754; color: white; border-color: #198754; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'tournament_list' %}" class="button">Турніри</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'create_tournament' %}" class="button button-success">Створити турнір</a>
+            <a href="{% url 'profile' %}" class="button">Мій Профіль</a>
+        {% endif %}
+
+        <span class="spacer"></span>
+
+        {% if user.is_authenticated %}
+            <span>Вітаю, <strong>{{ user.username }}</strong></span>
+            <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="button">Вийти</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="button button-primary">Увійти</a>
+            <a href="{% url 'signup' %}" class="button">Реєстрація</a>
+        {% endif %}
+    </nav>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</body>
+</html>

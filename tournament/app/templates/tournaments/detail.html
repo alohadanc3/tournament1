@@ -1,46 +1,66 @@
-<!DOCTYPE html>
-<html lang="uk">
-<head>
-    <meta charset="UTF-8">
-    <title>{{ tournament.title }}</title>
-</head>
-<body>
-    <h1>Турнір: {{ tournament.title }}</h1>
-    <p>{{ tournament.description }}</p>
-    <p><strong>Дата проведення:</strong> {{ tournament.date }}</p>
-    <a href="{% url 'tournament_list' %}">⬅️ Назад до списку</a>
+{% extends 'tournaments/base.html' %}
 
-    <hr>
+{% block title %}Турнір: {{ tournament.title }}{% endblock %}
 
-    <h2>Учасники, які подали заявки:</h2>
-        <form action="{% url 'start_tournament' tournament.id %}" method="post" style="margin: 20px 0;">
+{% block content %}
+<h1>Турнір: {{ tournament.title }}</h1>
+<p><strong>Організатор:</strong> {{ tournament.creator.username|default:"Не вказано" }}</p>
+<p>{{ tournament.description }}</p>
+<p><strong>Дата проведення:</strong> {{ tournament.date|date:"d.m.Y H:i" }}</p>
+
+<p><a href="{% url 'tournament_list' %}">Назад до списку</a></p>
+
+<hr>
+
+<h2>Учасники, які подали заявки</h2>
+<ul>
+    {% for app in tournament.applications.all %}
+        <li>{{ app.user.username }} (подано: {{ app.created_at|date:"d.m.Y" }})</li>
+    {% empty %}
+        <li>Заявок поки немає.</li>
+    {% endfor %}
+</ul>
+
+{% if user.is_authenticated %}
+    <form action="{% url 'register_for_tournament' tournament.id %}" method="post">
         {% csrf_token %}
-        <button type="submit" style="background-color: #28a745; color: white; border: none; padding: 12px 20px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 16px;">
-            🚀 Розпочати турнір та згенерувати сітку
+        <button type="submit" class="button button-primary">
+            Подати заявку на участь
         </button>
     </form>
-    <ul>
-        {% for app in tournament.applications.all %}
-            <li>{{ app.user.username }} (Подано: {{ app.created_at|date:"d.m.Y" }})</li>
-        {% empty %}
-            <li>Заявок поки немає.</li>
-        {% endfor %}
-    </ul>
+{% else %}
+    <p>Щоб подати заявку, <a href="{% url 'login' %}?next={{ request.path|urlencode }}">увійдіть</a>.</p>
+{% endif %}
 
-    <hr>
+<hr>
 
-    <h2>Турнірна сітка (Матчі):</h2>
-    {% for match in tournament.matches.all %}
-        <div style="border: 1px dashed #666; padding: 10px; margin-bottom: 10px; max-width: 400px;">
-            <strong>{{ match.stage }}</strong><br>
-            {{ match.player1.username }} ({{ match.score1 }}) vs 
-            {% if match.player2 %}{{ match.player2.username }}{% else %}Очікується{% endif %} ({{ match.score2 }})
-            {% if match.is_finished %}
-                <br><span style="color: green;">🏆 Переміг: {{ match.winner.username }}</span>
-            {% endif %}
-        </div>
-    {% empty %}
-        <p>Турнір ще не розпочався, матчів немає.</p>
-    {% endfor %}
-</body>
-</html>
+{% if can_start_tournament %}
+    <form action="{% url 'start_tournament' tournament.id %}" method="post" style="margin: 20px 0;">
+        {% csrf_token %}
+        <button type="submit" class="button button-success">
+            Розпочати турнір та згенерувати сітку
+        </button>
+    </form>
+{% endif %}
+
+<h2>Турнірна сітка</h2>
+{% for match in tournament.matches.all %}
+    <div style="border: 1px dashed #666; padding: 10px; margin-bottom: 10px; max-width: 400px;">
+        <strong>{{ match.stage }}</strong><br>
+        {{ match.player1.username }} ({{ match.score1 }}) vs
+        {% if match.player2 %}
+            {{ match.player2.username }}
+        {% else %}
+            <span style="color: gray;">Очікується</span>
+        {% endif %}
+        ({{ match.score2 }})
+
+        {% if match.is_finished and match.winner %}
+            <br>
+            <span style="color: green;">Переміг: {{ match.winner.username }}</span>
+        {% endif %}
+    </div>
+{% empty %}
+    <p>Турнір ще не розпочався, матчів немає.</p>
+{% endfor %}
+{% endblock %}

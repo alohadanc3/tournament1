@@ -1,0 +1,39 @@
+{% extends 'tournaments/base.html' %}
+
+{% block title %}Профіль: {{ user.username }}{% endblock %}
+
+{% block content %}
+<h1>Профіль користувача: {{ user.username }}</h1>
+
+<h2>Мої заявки на турніри</h2>
+{% for application in applications %}
+    <p>
+        ✔ <a href="{% url 'tournament_detail' application.tournament.pk %}">
+            {{ application.tournament.title }}
+        </a> 
+        <small style="color: gray;">(Дата реєстрації: {{ application.created_at|date:"d.m.Y H:i" }})</small>
+    </p>
+{% empty %}
+    <p>Ви ще не подавали заявок на участь у турнірах.</p>
+{% endfor %}
+
+<h2>Турніри, де я беру участь (Матчі)</h2>
+{% for match in matches %}
+    <p>
+        🏆 <strong>{{ match.tournament.title }}</strong> [{{ match.stage }}]: 
+        {{ match.player1.username }} vs {% if match.player2 %}{{ match.player2.username }}{% else %}Очікується{% endif %}
+    </p>
+{% empty %}
+    <p>У вас немає активних або завершених матчів.</p>
+{% endfor %}
+
+<h2>Організовані мною турніри</h2>
+{% for tournament in created_tournaments %}
+    <p>
+        ⭐ <a href="{% url 'tournament_detail' tournament.pk %}">{{ tournament.title }}</a> 
+        <small style="color: gray;">(Дата проведення: {{ tournament.date|date:"d.m.Y H:i" }})</small>
+    </p>
+{% empty %}
+    <p>Ви ще не створили жодного турніру.</p>
+{% endfor %}
+{% endblock %}
